@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Academic Blockchain</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --ink: #17212b;
+      --muted: #667085;
+      --line: #d9e1e8;
+      --paper: #ffffff;
+      --wash: #f5f8fb;
+      --teal: #0f766e;
+      --teal-dark: #0b5f59;
+      --coral: #d65a31;
+      --amber: #b7791f;
+      --navy: #203447;
+    }
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: var(--wash);
+      color: var(--ink);
+    }
+    body.app-open { background: #eef3f6; color: var(--ink); }
+    header {
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--ink);
+      padding: 14px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(12px);
+    }
+    header h1 {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+    .landing {
+      min-height: calc(100vh - 74px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 24px 34px;
+      background:
+        linear-gradient(135deg, rgba(15, 118, 110, 0.1), transparent 34%),
+        linear-gradient(0deg, rgba(255, 255, 255, 0.76), rgba(255, 255, 255, 0.76)),
+        repeating-linear-gradient(90deg, transparent 0 62px, rgba(32, 52, 71, 0.05) 62px 63px),
+        repeating-linear-gradient(0deg, transparent 0 62px, rgba(32, 52, 71, 0.04) 62px 63px),
+        #edf4f7;
+    }
+    .landing-inner {
+      width: min(1040px, 100%);
+      text-align: left;
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(360px, 1.1fr);
+      gap: 40px;
+      align-items: center;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 6px;
+      background: #e7f5f3;
+      color: var(--teal-dark);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 18px;
+      border: 1px solid #b9ded9;
+      grid-column: 1;
+    }
+    .hero-title {
+      font-size: clamp(38px, 6vw, 66px);
+      line-height: 1.1;
+      color: var(--navy);
+      margin-bottom: 14px;
+      letter-spacing: 0;
+      grid-column: 1;
+    }
+    .hero-title span { color: var(--teal); }
+    .hero-subtitle {
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.6;
+      max-width: 520px;
+      grid-column: 1;
+    }
+    .role-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin: 0 auto;
+      max-width: 520px;
+      grid-column: 2;
+      grid-row: 1 / span 3;
+    }
+    .role-card {
+      min-height: 128px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 22px;
+      cursor: pointer;
+      box-shadow: 0 12px 34px rgba(32, 52, 71, 0.1);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      text-align: left;
+      display: grid;
+      grid-template-columns: 58px 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+    .role-card:hover {
+      transform: translateX(6px);
+      border-color: rgba(15, 118, 110, 0.58);
+      box-shadow: 0 18px 40px rgba(15, 118, 110, 0.16);
+    }
+    .role-icon {
+      width: 58px;
+      height: 58px;
+      display: grid;
+      place-items: center;
+      margin: 0;
+      border-radius: 8px;
+      background: #203447;
+      color: white;
+      font-size: 26px;
+      font-weight: 800;
+    }
+    .role-card h2 { font-size: 22px; margin-bottom: 7px; }
+    .role-card p { color: var(--muted); font-size: 15px; line-height: 1.45; }
+    .app-shell { display: none; }
+    .app-shell.active { display: block; }
+    .workspace-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+      padding: 16px 18px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    .back-btn {
+      width: auto;
+      background: #f2f6f8;
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+    .workspace-title {
+      font-size: 14px;
+      color: var(--teal-dark);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+    .wallet-area { text-align: right; }
+    .wallet-area button,
+    .wallet-area button[style] {
+      width: auto !important;
+      background: var(--teal) !important;
+      border: 1px solid var(--teal) !important;
+      color: white !important;
+    }
+    .wallet-info { font-size: 13px; color: var(--muted); margin-top: 6px; }
+    .container { max-width: 1120px; margin: 28px auto; padding: 0 16px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 20px; border-bottom: 1px solid #d8dde8; }
+    .tab-btn {
+      width: auto;
+      background: transparent;
+      color: #172033;
+      border: none;
+      border-bottom: 3px solid transparent;
+      border-radius: 0;
+      padding: 12px 18px;
+      font-weight: 700;
+    }
+    .tab-btn:hover { background: #e8edf5; }
+    .tab-btn.active { color: #0f5fa8; border-bottom-color: #0f5fa8; background: white; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .tabs.hidden { display: none; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 26px rgba(32, 52, 71, 0.08);
+    }
+    .card h2 {
+      font-size: 18px;
+      margin-bottom: 16px;
+      color: var(--navy);
+      padding-bottom: 10px;
+      border-bottom: 1px solid #edf1f4;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid #cfd8df;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 12px;
+      background: #fbfdfe;
+      color: var(--ink);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 3px solid rgba(15, 118, 110, 0.14);
+      border-color: var(--teal);
+      background: white;
+    }
+    textarea { min-height: 100px; resize: vertical; }
+    button {
+      background: var(--teal);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 14px;
+      cursor: pointer;
+      width: 100%;
+      font-weight: 700;
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+    button:hover { background: var(--teal-dark); transform: translateY(-1px); }
+    button.small { padding: 7px 12px; font-size: 12px; width: auto; }
+    .result {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+      white-space: pre-line;
+    }
+    .result.success { background: #e7f5ef; color: #11633f; border: 1px solid #b8dfce; }
+    .result.error { background: #fff0ec; color: #b44321; border: 1px solid #f2c1b2; }
+    .announcement-list { list-style: none; }
+    .announcement-list li, .announcement-item {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 10px;
+      background: #fbfdfe;
+      font-size: 14px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      background: #fff4dc;
+      color: var(--amber);
+      margin-right: 6px;
+      font-weight: 800;
+    }
+    .muted { color: var(--muted); font-size: 13px; }
+    .chat-box {
+      height: 300px;
+      overflow-y: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+      background: #f8fbfc;
+    }
+    .msg { margin-bottom: 10px; }
+    .msg.user { text-align: right; }
+    .msg.bot { text-align: left; }
+    .bubble {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      max-width: 80%;
+    }
+    .msg.user .bubble { background: var(--teal); color: white; }
+    .msg.bot .bubble { background: white; color: var(--ink); border: 1px solid var(--line); }
+    .chat-input { display: flex; gap: 8px; }
+    .chat-input input { margin-bottom: 0; }
+    .chat-input button { width: auto; }
+    @media (max-width: 800px) {
+      header { align-items: flex-start; flex-direction: column; }
+      .wallet-area { text-align: left; width: 100%; }
+      .landing { min-height: auto; padding: 46px 16px; }
+      .landing-inner { grid-template-columns: 1fr; gap: 26px; }
+      .role-grid { grid-template-columns: 1fr; gap: 12px; max-width: none; }
+      .pill, .hero-title, .hero-subtitle, .role-grid { grid-column: 1; grid-row: auto; }
+      .role-card { min-height: 120px; }
+      .grid { grid-template-columns: 1fr; }
+      .tabs { overflow-x: auto; }
+      .workspace-toolbar { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Portail Academique Blockchain</h1>
+  <div class="wallet-area">
+    <button onclick="connectWallet()" style="width:auto;background:#26364f">Connecter MetaMask</button>
+    <div class="wallet-info" id="walletAddress">Non connecte</div>
+  </div>
+</header>
+
+<section class="landing" id="landing">
+  <div class="landing-inner">
+    <div class="pill">Blockchain Powered</div>
+    <h1 class="hero-title">Academic <span>Blockchain</span></h1>
+    <p class="hero-subtitle">Systeme de communication academique decentralise et immuable</p>
+
+    <div class="role-grid">
+      <button class="role-card" onclick="openWorkspace('professor')" aria-label="Ouvrir l'espace professeur">
+        <span class="role-icon">P</span>
+        <h2>Professeur</h2>
+        <p>Publier des annonces et gerer les documents</p>
+      </button>
+      <button class="role-card" onclick="openWorkspace('student')" aria-label="Ouvrir l'espace etudiant">
+        <span class="role-icon">E</span>
+        <h2>Etudiant</h2>
+        <p>Consulter les annonces et poser des questions a l'IA</p>
+      </button>
+      <button class="role-card" onclick="openWorkspace('analytics')" aria-label="Ouvrir l'espace analytics">
+        <span class="role-icon">A</span>
+        <h2>Analytics</h2>
+        <p>Tableau de bord des donnees on-chain</p>
+      </button>
+    </div>
+  </div>
+</section>
+
+<main class="container app-shell" id="appShell">
+  <div class="workspace-toolbar">
+    <button class="back-btn" onclick="goHome()">Retour a l'accueil</button>
+    <div class="workspace-title" id="workspaceTitle">Espace professeur</div>
+  </div>
+
+  <section class="tab-panel active" id="professorPanel">
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2>Ajouter un etudiant</h2>
+          <input type="text" id="studentAddress" placeholder="Adresse wallet etudiant (0x...)">
+          <select id="studentGroup">
+            <option value="MF1">Groupe MF1</option>
+            <option value="MF2">Groupe MF2</option>
+            <option value="all">Tous les groupes</option>
+          </select>
+          <button onclick="addStudent()">Ajouter l'etudiant</button>
+          <div class="result" id="studentResult"></div>
+        </div>
+
+        <div class="card">
+          <h2>Publier une annonce</h2>
+          <input type="text" id="annCategory" placeholder="Categorie (exam, homework, info...)">
+          <select id="annGroup">
+            <option value="all">Tous les groupes</option>
+            <option value="MF1">Groupe MF1</option>
+            <option value="MF2">Groupe MF2</option>
+          </select>
+          <textarea id="annContent" placeholder="Contenu de l'annonce..."></textarea>
+          <button onclick="publishAnnouncement()">Publier sur la blockchain</button>
+          <div class="result" id="annResult"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>Enregistrer un document</h2>
+          <input type="file" id="docFile" accept=".pdf,.doc,.docx">
+          <select id="docGroup">
+            <option value="all">Tous les groupes</option>
+            <option value="MF1">Groupe MF1</option>
+            <option value="MF2">Groupe MF2</option>
+          </select>
+          <button onclick="uploadDocument()">Enregistrer sur la blockchain</button>
+          <div class="result" id="docResult"></div>
+        </div>
+
+        <div class="card">
+          <h2>Annonces publiees</h2>
+          <button onclick="loadAnnouncements()" style="margin-bottom:16px">Rafraichir</button>
+          <ul class="announcement-list" id="professorAnnouncementList">
+            <li class="muted">Cliquez sur Rafraichir pour charger les annonces</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab-panel" id="studentPanel">
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2>Annonces du cours</h2>
+          <button onclick="loadAnnouncements()" style="margin-bottom:16px">Rafraichir</button>
+          <div id="studentAnnouncementList">
+            <p class="muted">Cliquez sur Rafraichir pour voir les annonces</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Verifier un document</h2>
+          <p class="muted" style="margin-bottom:12px">Upload le document pour verifier s'il est authentique.</p>
+          <input type="number" id="verifyDocId" placeholder="ID du document (0, 1, 2...)">
+          <input type="file" id="verifyFile" accept=".pdf,.doc,.docx">
+          <button onclick="verifyDocument()">Verifier l'authenticite</button>
+          <div class="result" id="verifyResult"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>Assistant IA</h2>
+          <div class="chat-box" id="chatBox">
+            <div class="msg bot">
+              <span class="bubble">Bonjour ! Je suis votre assistant academique. Posez-moi vos questions sur les annonces et le cours.</span>
+            </div>
+          </div>
+          <div class="chat-input">
+            <input type="text" id="chatInput" placeholder="Ex: Quand est le prochain examen ?" onkeypress="if(event.key==='Enter') sendMessage()">
+            <button onclick="sendMessage()">Envoyer</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab-panel" id="analyticsPanel">
+    <div class="grid">
+      <div class="card">
+        <h2>Tableau de bord</h2>
+        <p class="muted" style="margin-bottom:12px">Vue synthetique des donnees publiees sur la blockchain locale.</p>
+        <button onclick="loadAnalytics()">Rafraichir les statistiques</button>
+        <div class="result success" id="analyticsResult" style="display:block;margin-top:16px">Cliquez sur Rafraichir pour charger les statistiques.</div>
+      </div>
+      <div class="card">
+        <h2>Activite on-chain</h2>
+        <ul class="announcement-list" id="analyticsList">
+          <li class="muted">Aucune donnee chargee</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+<script>
+  const API = "http://localhost:3000";
+  let walletAddress = null;
+  let appConfig = null;
+  let browserProvider = null;
+  let signer = null;
+  let contracts = {};
+  let currentRole = "None";
+
+  async function openWorkspace(name) {
+    if (name === "professor" || name === "student") {
+      const connected = await connectWallet();
+      if (!connected) return;
+
+      const expectedRole = name === "professor" ? "Professor" : "Student";
+      if (currentRole !== expectedRole) {
+        alert(`Acces refuse. Ce wallet a le role ${currentRole}, mais cette page demande le role ${expectedRole}.`);
+        return;
+      }
+    }
+
+    document.getElementById("landing").style.display = "none";
+    document.getElementById("appShell").classList.add("active");
+    document.body.classList.add("app-open");
+    showTab(name);
+    if (name === "analytics") loadAnalytics();
+  }
+
+  function goHome() {
+    document.getElementById("landing").style.display = "flex";
+    document.getElementById("appShell").classList.remove("active");
+    document.body.classList.remove("app-open");
+  }
+
+  function showTab(name) {
+    document.querySelectorAll(".tab-panel").forEach(panel => panel.classList.remove("active"));
+    document.getElementById(`${name}Panel`).classList.add("active");
+    document.getElementById("workspaceTitle").textContent =
+      name === "professor" ? "Espace professeur" :
+      name === "student" ? "Espace etudiant" : "Analytics";
+  }
+
+  async function loadConfig() {
+    if (appConfig) return appConfig;
+    const res = await fetch(`${API}/api/config`);
+    const data = await res.json();
+    if (!data.success) throw new Error(data.error || "Configuration introuvable");
+    appConfig = data;
+    return appConfig;
+  }
+
+  async function ensureHardhatNetwork() {
+    const config = await loadConfig();
+    const currentChainId = await window.ethereum.request({ method: "eth_chainId" });
+    if (currentChainId === config.network.chainIdHex) return;
+
+    try {
+      await window.ethereum.request({
+        method: "wallet_switchEthereumChain",
+        params: [{ chainId: config.network.chainIdHex }],
+      });
+    } catch (err) {
+      if (err.code !== 4902) throw err;
+      await window.ethereum.request({
+        method: "wallet_addEthereumChain",
+        params: [{
+          chainId: config.network.chainIdHex,
+          chainName: config.network.name,
+          rpcUrls: [config.network.rpcUrl],
+          nativeCurrency: config.network.nativeCurrency,
+        }],
+      });
+    }
+  }
+
+  async function setupContracts() {
+    const config = await loadConfig();
+    browserProvider = new ethers.BrowserProvider(window.ethereum);
+    signer = await browserProvider.getSigner();
+    contracts = {
+      announcementLog: new ethers.Contract(config.addresses.announcementLog, config.abi.announcementLog, signer),
+      documentRegistry: new ethers.Contract(config.addresses.documentRegistry, config.abi.documentRegistry, signer),
+      acknowledgmentLog: new ethers.Contract(config.addresses.acknowledgmentLog, config.abi.acknowledgmentLog, signer),
+    };
+  }
+
+  async function refreshWalletRole() {
+    const res = await fetch(`${API}/api/roles/${walletAddress}`);
+    const data = await res.json();
+    currentRole = data.role || "None";
+    document.getElementById("walletAddress").textContent =
+      `${walletAddress.slice(0, 6)}...${walletAddress.slice(-4)} | ${currentRole}`;
+  }
+
+  async function connectWallet() {
+    if (!window.ethereum) {
+      alert("MetaMask non detecte ! Installe l'extension MetaMask.");
+      return false;
+    }
+    try {
+      await loadConfig();
+      await ensureHardhatNetwork();
+      const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+      walletAddress = accounts[0];
+      await setupContracts();
+      await refreshWalletRole();
+      loadAnnouncements();
+      return true;
+    } catch (e) {
+      alert(e.message || "Connexion MetaMask impossible");
+      return false;
+    }
+  }
+
+  async function addStudent() {
+    const address = document.getElementById("studentAddress").value.trim();
+    const group = document.getElementById("studentGroup").value;
+    const result = document.getElementById("studentResult");
+    if (!address) return showResult(result, "error", "Adresse requise !");
+    try {
+      const res = await fetch(`${API}/api/student`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ address, group })
+      });
+      const data = await res.json();
+      showResult(result, data.success ? "success" : "error", data.message || data.error);
+    } catch (e) {
+      showResult(result, "error", "Erreur de connexion au serveur");
+    }
+  }
+
+  async function publishAnnouncement() {
+    const content = document.getElementById("annContent").value.trim();
+    const category = document.getElementById("annCategory").value.trim();
+    const targetGroup = document.getElementById("annGroup").value;
+    const result = document.getElementById("annResult");
+    if (!content || !category) return showResult(result, "error", "Contenu et categorie requis !");
+    if (!walletAddress || currentRole !== "Professor") {
+      return showResult(result, "error", "Connecte un wallet avec le role Professor.");
+    }
+    try {
+      showResult(result, "success", "MetaMask va demander la signature...");
+      const contentHash = ethers.id(content);
+      const tx = await contracts.announcementLog.publish(contentHash, category, targetGroup);
+      await tx.wait();
+      showResult(result, "success", `Annonce publiee sur la blockchain !\nTx: ${tx.hash}`);
+      document.getElementById("annContent").value = "";
+      loadAnnouncements();
+    } catch (e) {
+      showResult(result, "error", e.shortMessage || e.reason || e.message || "Transaction refusee");
+    }
+  }
+
+  async function uploadDocument() {
+    const file = document.getElementById("docFile").files[0];
+    const group = document.getElementById("docGroup").value;
+    const result = document.getElementById("docResult");
+    if (!file) return showResult(result, "error", "Choisis un fichier !");
+    if (!walletAddress || currentRole !== "Professor") {
+      return showResult(result, "error", "Connecte un wallet avec le role Professor.");
+    }
+    try {
+      showResult(result, "success", "Calcul du hash puis signature MetaMask...");
+      const fileHash = await hashFile(file);
+      const tx = await contracts.documentRegistry.register(fileHash, file.name, group);
+      await tx.wait();
+      showResult(result, "success", `"${file.name}" enregistre !\nHash: ${fileHash.slice(0, 20)}...\nTx: ${tx.hash}`);
+    } catch (e) {
+      showResult(result, "error", e.shortMessage || e.reason || e.message || "Transaction refusee");
+    }
+  }
+
+  async function loadAnnouncements() {
+    const professorList = document.getElementById("professorAnnouncementList");
+    const studentList = document.getElementById("studentAnnouncementList");
+    professorList.innerHTML = "<li class='muted'>Chargement...</li>";
+    studentList.innerHTML = "<p class='muted'>Chargement...</p>";
+    try {
+      const res = await fetch(`${API}/api/announcements`);
+      const data = await res.json();
+      const announcements = data.announcements || [];
+      if (!announcements.length) {
+        professorList.innerHTML = "<li class='muted'>Aucune annonce publiee</li>";
+        studentList.innerHTML = "<p class='muted'>Aucune annonce disponible</p>";
+        return;
+      }
+      professorList.innerHTML = announcements.map(a => `
+        <li>
+          <strong>#${a.id}</strong>
+          <span class="badge">${a.category}</span>
+          <span class="badge">${a.targetGroup}</span>
+          <br><span class="muted" style="display:block;margin-top:5px">
+            Publie le ${new Date(a.timestamp * 1000).toLocaleString()}
+          </span>
+        </li>
+      `).join("");
+      studentList.innerHTML = announcements.map(a => `
+        <div class="announcement-item">
+          <span class="badge">${a.category}</span>
+          <span class="badge">${a.targetGroup}</span>
+          <p style="margin-top:8px;font-size:14px">Publie le ${new Date(a.timestamp * 1000).toLocaleString()}</p>
+          <p class="muted" style="margin-top:4px">Hash: ${a.contentHash.slice(0, 20)}...</p>
+          <button class="small" style="margin-top:8px" onclick="acknowledge(${a.id}, this)">J'ai lu cette annonce</button>
+        </div>
+      `).join("");
+    } catch (e) {
+      professorList.innerHTML = "<li style='color:#c62828'>Erreur de chargement</li>";
+      studentList.innerHTML = "<p style='color:#c62828'>Erreur de chargement</p>";
+    }
+  }
+
+  async function acknowledge(id, btn) {
+    if (!walletAddress) {
+      alert("Connecte d'abord ton MetaMask !");
+      return;
+    }
+    if (currentRole !== "Student") {
+      alert("Seul un wallet avec le role Student peut confirmer la lecture.");
+      return;
+    }
+    try {
+      btn.textContent = "Signature...";
+      const tx = await contracts.acknowledgmentLog.acknowledge(id);
+      await tx.wait();
+      btn.textContent = "Lu et signe";
+      btn.style.background = "#2e7d32";
+      btn.disabled = true;
+    } catch (e) {
+      alert(e.shortMessage || e.reason || e.message || "Erreur lors de la signature");
+    }
+  }
+
+  async function verifyDocument() {
+    const id = document.getElementById("verifyDocId").value;
+    const file = document.getElementById("verifyFile").files[0];
+    const result = document.getElementById("verifyResult");
+    if (!file || id === "") return showResult(result, "error", "Choisis un fichier et entre l'ID !");
+    try {
+      if (!appConfig) await loadConfig();
+      if (!browserProvider) {
+        const connected = await connectWallet();
+        if (!connected) return;
+      }
+      const fileHash = await hashFile(file);
+      const isValid = await contracts.documentRegistry.verifyDocument(id, fileHash);
+      if (isValid) showResult(result, "success", "Document AUTHENTIQUE - non modifie depuis l'enregistrement !");
+      else showResult(result, "error", "Document FALSIFIE ou non enregistre !");
+    } catch (e) {
+      showResult(result, "error", e.shortMessage || e.reason || e.message || "Erreur de verification");
+    }
+  }
+
+  async function sendMessage() {
+    const input = document.getElementById("chatInput");
+    const chatBox = document.getElementById("chatBox");
+    const message = input.value.trim();
+    if (!message) return;
+    chatBox.innerHTML += `<div class="msg user"><span class="bubble">${message}</span></div>`;
+    input.value = "";
+    chatBox.scrollTop = chatBox.scrollHeight;
+    chatBox.innerHTML += `<div class="msg bot" id="typing"><span class="bubble">En train de repondre...</span></div>`;
+    chatBox.scrollTop = chatBox.scrollHeight;
+    try {
+      const res = await fetch(`${API}/api/chat`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message, studentAddress: walletAddress })
+      });
+      const data = await res.json();
+      document.getElementById("typing").remove();
+      chatBox.innerHTML += `<div class="msg bot"><span class="bubble">${data.response || data.error}</span></div>`;
+    } catch (e) {
+      document.getElementById("typing").remove();
+      chatBox.innerHTML += `<div class="msg bot"><span class="bubble">Erreur de connexion</span></div>`;
+    }
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  async function hashFile(file) {
+    const buffer = await file.arrayBuffer();
+    const digest = await crypto.subtle.digest("SHA-256", buffer);
+    const bytes = Array.from(new Uint8Array(digest));
+    return "0x" + bytes.map(byte => byte.toString(16).padStart(2, "0")).join("");
+  }
+
+  function showResult(el, type, msg) {
+    el.className = `result ${type}`;
+    el.textContent = msg;
+    el.style.display = "block";
+    setTimeout(() => el.style.display = "none", 5000);
+  }
+
+  async function loadAnalytics() {
+    const result = document.getElementById("analyticsResult");
+    const list = document.getElementById("analyticsList");
+    result.className = "result success";
+    result.style.display = "block";
+    result.textContent = "Chargement des statistiques...";
+    list.innerHTML = "<li class='muted'>Chargement...</li>";
+    try {
+      const res = await fetch(`${API}/api/announcements`);
+      const data = await res.json();
+      const announcements = data.announcements || [];
+      const groups = new Set(announcements.map(a => a.targetGroup));
+      const categories = new Set(announcements.map(a => a.category));
+      result.textContent =
+        `Annonces publiees : ${announcements.length}\n` +
+        `Groupes cibles : ${groups.size}\n` +
+        `Categories : ${categories.size}`;
+      list.innerHTML = announcements.length ? announcements.map(a => `
+        <li>
+          <strong>#${a.id}</strong>
+          <span class="badge">${a.category}</span>
+          <span class="badge">${a.targetGroup}</span>
+          <br><span class="muted">Publie le ${new Date(a.timestamp * 1000).toLocaleString()}</span>
+        </li>
+      `).join("") : "<li class='muted'>Aucune annonce publiee</li>";
+    } catch (e) {
+      result.className = "result error";
+      result.textContent = "Erreur de chargement des statistiques";
+      list.innerHTML = "<li style='color:#c62828'>Erreur de chargement</li>";
+    }
+  }
+
+  if (window.ethereum) {
+    window.ethereum.on("accountsChanged", async accounts => {
+      walletAddress = accounts[0] || null;
+      browserProvider = null;
+      signer = null;
+      contracts = {};
+      currentRole = "None";
+      document.getElementById("walletAddress").textContent = walletAddress ? "Compte change" : "Non connecte";
+      if (walletAddress) await connectWallet();
+    });
+
+    window.ethereum.on("chainChanged", () => {
+      window.location.reload();
+    });
+  }
+
+  loadAnnouncements();
+</script>
+</body>
+</html>
